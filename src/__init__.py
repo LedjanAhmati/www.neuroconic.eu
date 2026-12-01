@@ -1,4 +1,4 @@
 """
 Neurosonic Source Modules
 """
-__version__ = "1.0.33"
+__version__ = "1.0.34"
