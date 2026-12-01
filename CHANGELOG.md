@@ -2,6 +2,34 @@
 
 All notable changes to this project are documented in this file.
 
+## v1.0.35 - 2026-12-01
+
+Automated patch release cut by `scripts/release/auto_release.py` from
+commits merged into `main` since `v1.0.34`. See
+`docs/releases/v1.0.35.md` for full detail.
+
+### Commits included (v1.0.35)
+
+- `9ba8bf1 style: apply safe ruff auto-fixes across repository (#6)`
+- `8f7c066 feat(thinking): wire Knowledge step to Ollama, Wikipedia web search, and local docs (#5)`
+
+### Validation (v1.0.35)
+
+- `NO FAKE Police` -> **PASS**
+- `OS-CLX Policy Guard` -> **PASS**
+- `Repo Integrity Guard` -> **PASS**
+- `Routes History Guard` -> **PASS**
+- `Architecture Tests` -> **PASS**
+- `Pytest` -> **PASS**
+- `Docker Compose Config` -> **PASS**
+- `Py Compile` -> **PASS**
+
+### Release Sync (v1.0.35)
+
+- Git tag: `v1.0.35`
+- Repository: <https://github.com/Web8kameleon-hub/www.neuroconic.eu>
+
+
 ## v1.0.34 - 2026-12-01
 
 Automated patch release cut by `scripts/release/auto_release.py` from
