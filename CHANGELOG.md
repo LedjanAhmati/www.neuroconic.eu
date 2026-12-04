@@ -2,6 +2,33 @@
 
 All notable changes to this project are documented in this file.
 
+## v1.0.41 - 2026-12-04
+
+Automated patch release cut by `scripts/release/auto_release.py` from
+commits merged into `main` since `v1.0.40`. See
+`docs/releases/v1.0.41.md` for full detail.
+
+### Commits included (v1.0.41)
+
+- `4806290 Restore the production Lightning SPP virtual host (#12)`
+
+### Validation (v1.0.41)
+
+- `NO FAKE Police` -> **PASS**
+- `OS-CLX Policy Guard` -> **PASS**
+- `Repo Integrity Guard` -> **PASS**
+- `Routes History Guard` -> **PASS**
+- `Architecture Tests` -> **PASS**
+- `Pytest` -> **PASS**
+- `Docker Compose Config` -> **PASS**
+- `Py Compile` -> **PASS**
+
+### Release Sync (v1.0.41)
+
+- Git tag: `v1.0.41`
+- Repository: <https://github.com/Web8kameleon-hub/www.neuroconic.eu>
+
+
 ## v1.0.40 - 2026-12-04
 
 Automated patch release cut by `scripts/release/auto_release.py` from
