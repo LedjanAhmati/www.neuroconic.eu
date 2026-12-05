@@ -1,0 +1,1001 @@
+<!DOCTYPE html>
+<!-- cspell:disable -->
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Neurosonic Workspace</title>
+    <style>
+        :root {
+            color-scheme: dark;
+            --page: #10191b;
+            --rail: #111d1e;
+            --surface: #172426;
+            --raised: #1c2b2c;
+            --border-glass: #304443;
+            --text: #eef6f3;
+            --text-muted: #a7bbb6;
+            --accent-cyan: #96e5bf;
+            --accent-strong: #adf1cc;
+            --radius: 16px;
+            font-family: system-ui, -apple-system, sans-serif;
+        }
+
+        *, *::before, *::after { box-sizing: border-box; }
+        body { margin: 0; background: var(--page); color: var(--text); line-height: 1.5; }
+        [hidden] { display: none !important; }
+        h1, h2, p { margin: 0; }
+        button, textarea, input { font: inherit; }
+        a { color: var(--accent-cyan); text-underline-offset: .2em; }
+        :focus-visible { outline: 2px solid var(--accent-strong); outline-offset: 3px; }
+        button { cursor: pointer; }
+        button:disabled { cursor: default; opacity: .63; }
+        .skip-link { position: absolute; z-index: 4; left: 16px; top: -100px; }
+        .skip-link:focus { top: 12px; }
+
+        .topbar {
+            min-height: 72px;
+            padding: 12px clamp(16px, 3vw, 42px);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            background: var(--rail);
+            border-bottom: 1px solid var(--border-glass);
+        }
+        .brand, .runtime-indicator { display: inline-flex; gap: 11px; align-items: center; }
+        .brand { color: var(--text); text-decoration: none; font-size: 19px; font-weight: 720; letter-spacing: -.035em; }
+        .brand-mark {
+            width: 35px; aspect-ratio: 1; border-radius: 10px; display: grid; place-items: center;
+            color: #0e2b23; background: var(--accent-cyan); font-weight: 800; font-size: 21px;
+        }
+        .runtime-indicator {
+            color: var(--text-muted); font-size: 13px; padding: 7px 12px;
+            border: 1px solid var(--border-glass); border-radius: 999px;
+        }
+        .dot { width: 8px; height: 8px; border-radius: 50%; background: #849a96; }
+        .dot.online { background: #80dbad; box-shadow: 0 0 9px #80dbad60; }
+        .dot.degraded { background: #f0bf74; }
+        .dot.offline { background: #ff9a94; }
+        .menu-toggle { display: none; }
+
+        .workspace {
+            display: grid;
+            grid-template-columns: minmax(185px, 224px) minmax(0, 1fr);
+            min-height: calc(100dvh - 72px);
+            max-width: 1800px;
+            margin-inline: auto;
+        }
+        .sidebar {
+            background: var(--rail); border-right: 1px solid var(--border-glass);
+            padding: 27px 14px; align-self: stretch;
+        }
+        .nav-group + .nav-group { margin-top: 21px; }
+        .nav-label { padding: 0 12px 7px; color: var(--text-muted); font-weight: 650; font-size: 12px; }
+        .nav-link {
+            display: flex; align-items: center; gap: 11px; padding: 11px 12px; min-height: 44px;
+            border-radius: 8px; color: var(--text-muted); text-decoration: none; font-size: 14px;
+        }
+        .nav-link:hover, summary:hover { background: var(--raised); color: var(--text); }
+        .nav-link[aria-current="page"] { color: var(--accent-strong); background: #243a33; font-weight: 650; }
+        .nav-icon { width: 20px; text-align: center; font-size: 17px; line-height: 1; }
+        .main-area { min-width: 0; padding: clamp(20px, 3vw, 40px); }
+        .layout {
+            display: grid; grid-template-columns: minmax(0, 1fr) 238px;
+            align-items: start; gap: clamp(16px, 2.4vw, 32px); max-width: 1330px; margin-inline: auto;
+        }
+        .view { min-width: 0; }
+        .view-header { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 23px; }
+        h1 { font-size: clamp(25px, 3vw, 34px); font-weight: 680; letter-spacing: -.043em; line-height: 1.18; }
+        h2, .card .title { color: var(--text); font-size: 17px; font-weight: 670; letter-spacing: -.02em; }
+        .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+
+        .button {
+            border: 1px solid var(--border-glass); border-radius: 9px; color: var(--text);
+            background: var(--surface); padding: 9px 13px; min-height: 42px; font-size: 14px; font-weight: 620;
+        }
+        .button:hover:not(:disabled) { background: var(--raised); }
+        .button.primary { background: var(--accent-cyan); border-color: transparent; color: #102b21; }
+        .button.primary:hover:not(:disabled) { background: var(--accent-strong); }
+
+        .conversation {
+            display: flex; flex-direction: column; min-width: 0;
+            min-height: clamp(470px, calc(100dvh - 240px), 790px);
+            background: var(--surface); border: 1px solid var(--border-glass);
+            border-radius: var(--radius);
+        }
+        .hero {
+            position: relative; isolation: isolate; overflow: hidden;
+            display: flex; flex: 1; flex-direction: column; align-items: flex-start; justify-content: center;
+            min-height: 265px; padding: clamp(22px, 4vw, 50px);
+            background: radial-gradient(ellipse at 86% 20%, #235041, transparent 56%), #172628;
+            border-radius: var(--radius) var(--radius) 0 0;
+        }
+        .hero::after {
+            content: ""; z-index: -1; position: absolute; inset: 0 0 0 43%; opacity: .64; pointer-events: none;
+            background:
+                radial-gradient(circle at 74% 40%, #96e5bf 0 3px, transparent 4px),
+                radial-gradient(circle at 54% 62%, #96e5bf 0 2px, transparent 3px),
+                radial-gradient(ellipse at 80% 47%, transparent 0 24%, #7ad0a844 24.3% 24.7%, transparent 25% 35%, #7ad0a838 35.3% 35.7%, transparent 36% 46%, #7ad0a82d 46.3% 46.7%, transparent 47%),
+                repeating-linear-gradient(90deg, transparent 0 31px, #7ad0a817 31px 32px),
+                repeating-linear-gradient(0deg, transparent 0 31px, #7ad0a817 31px 32px);
+            mask-image: linear-gradient(90deg, transparent, #000 45%);
+        }
+        .hero h2 { font-size: clamp(28px, 4.2vw, 50px); max-width: 16ch; line-height: 1.04; letter-spacing: -.055em; }
+        .hero p { color: var(--text-muted); max-width: 38ch; margin-top: 13px; font-size: 15px; }
+        .starter-prompts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
+        .starter-prompts .button { text-align: left; }
+        .quick-link { margin-top: 22px; color: var(--accent-strong); font-size: 14px; font-weight: 650; }
+        .messages {
+            flex: 1; display: grid; align-content: start; gap: 14px;
+            max-height: min(57dvh, 590px); overflow: auto; overscroll-behavior: contain;
+            padding: clamp(14px, 2.5vw, 26px);
+        }
+        .message {
+            width: min(100%, 73ch); padding: 13px 15px; border: 1px solid var(--border-glass);
+            border-radius: 13px; background: var(--raised); overflow-wrap: anywhere;
+        }
+        .message.user { margin-left: auto; width: fit-content; max-width: 87%; background: #243a33; }
+        .message .sender { font-size: 13px; font-weight: 680; color: var(--accent-strong); }
+        .message .text { white-space: pre-wrap; margin: 5px 0; }
+        .message .meta, .message .details { color: var(--text-muted); font-size: 12px; margin-top: 5px; }
+        .composer { padding: 16px; border-top: 1px solid var(--border-glass); }
+        .composer label { display: block; font-size: 13px; font-weight: 680; margin-bottom: 8px; }
+        .composer-row { display: flex; gap: 10px; align-items: end; }
+        textarea {
+            background: var(--page); border: 1px solid #536c67; border-radius: 10px; color: var(--text);
+            padding: 11px 12px; width: 100%; min-width: 0; min-height: 44px; resize: vertical;
+        }
+        textarea::placeholder { color: var(--text-muted); }
+        .composer-help { color: var(--text-muted); font-size: 12px; margin-top: 8px; }
+        .trace { padding: 0; margin-top: 15px; }
+        summary { cursor: pointer; border-radius: 9px; }
+        .trace summary { padding: 11px 14px; color: var(--text-muted); font-size: 14px; }
+        .trace summary span { color: var(--text); margin-right: 9px; }
+        .pipeline { display: flex; flex-wrap: wrap; gap: 6px; padding: 3px 14px 14px; }
+        .step { color: var(--text-muted); border: 1px solid var(--border-glass); padding: 3px 8px; border-radius: 8px; font-size: 12px; }
+        .step.done { color: var(--accent-strong); background: #243a33; }
+
+        .runtime, .card {
+            background: var(--surface); border: 1px solid var(--border-glass); border-radius: var(--radius);
+            padding: 19px; min-width: 0;
+        }
+        .runtime { margin-top: 0; }
+        .runtime h2 { padding-bottom: 13px; border-bottom: 1px solid var(--border-glass); }
+        .runtime dl { margin: 0 0 15px; }
+        .runtime dl div { display: flex; justify-content: space-between; gap: 8px; padding: 10px 0; border-bottom: 1px solid var(--border-glass); }
+        .runtime dt { color: var(--text-muted); font-size: 13px; }
+        .runtime dd { margin: 0; font-size: 13px; font-weight: 650; text-align: right; overflow-wrap: anywhere; }
+        .runtime a { font-size: 13px; }
+        .runtime details summary { color: var(--text-muted); font-size: 13px; padding-block: 4px; }
+        .runtime details p { margin-top: 8px; color: var(--text-muted); font-size: 12px; overflow-wrap: anywhere; }
+        .runtime details { margin-bottom: 12px; }
+        .cards { display: grid; gap: 14px; }
+        .card > * + * { margin-top: 10px; }
+        .lab-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 12px; }
+        .lab-list { list-style: none; margin: 0; padding: 0; }
+        .lab-list .card { display: flex; flex-direction: column; align-items: flex-start; }
+        .lab-list .card a { margin-top: auto; padding-top: 10px; }
+        .lab-list .card .lab-state { color: var(--text); overflow-wrap: anywhere; }
+        .card p, .card label, .card small { color: var(--text-muted); font-size: 14px; }
+        .card input { display: block; max-width: 100%; }
+        .card input::file-selector-button {
+            background: var(--raised); border: 1px solid #536c67; border-radius: 8px;
+            color: var(--text); font: inherit; padding: 10px; margin: 0 10px 0 0; cursor: pointer;
+        }
+        .card .fields { display: grid; grid-template-columns: minmax(78px, .7fr) minmax(0, 1.5fr); gap: 9px; overflow-wrap: anywhere; }
+        .card .fields dt { color: var(--text-muted); }
+        .card .fields dd { margin: 0; }
+        .module-list { margin: 0; padding: 0; list-style: none; }
+        .module-list li { padding: 11px 0; overflow-wrap: anywhere; }
+        .module-list li + li { border-top: 1px solid var(--border-glass); }
+        .module-list small { display: block; }
+        .footer { margin: 34px auto 0; max-width: 1330px; }
+        .footer .links { display: flex; gap: 9px 15px; flex-wrap: wrap; line-height: 1.6; }
+        .footer .links a, .footer .links button { font-size: 12px; color: var(--text-muted); }
+        .footer .links button { border: 0; background: none; padding: 0; text-decoration: underline; }
+
+        @media (max-width: 1050px) {
+            .layout { grid-template-columns: minmax(0, 1fr); }
+            .runtime dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0 18px; }
+        }
+        @media (max-width: 690px) {
+            .workspace { display: block; }
+            .menu-toggle { display: inline-block; }
+            .sidebar { display: none; padding: 16px; border-right: 0; border-bottom: 1px solid var(--border-glass); }
+            .sidebar.is-open { display: block; }
+            .nav-group { display: grid; grid-template-columns: 1fr 1fr; gap: 3px; }
+            .nav-group + .nav-group { margin-top: 12px; }
+            .nav-label { grid-column: 1/-1; }
+            .topbar { flex-wrap: wrap; gap: 8px; }
+            .runtime-indicator { font-size: 12px; }
+            .view-header { margin-bottom: 16px; }
+            .hero::after { left: 28%; opacity: .4; }
+            .conversation { min-height: 415px; }
+            .composer { padding: 12px; }
+            .messages { max-height: 56dvh; }
+        }
+        @media (max-width: 350px) {
+            .topbar { padding-inline: 12px; }
+            .runtime-indicator { padding-inline: 7px; }
+            .main-area { padding-inline: 13px; }
+            .view-header { align-items: flex-start; flex-direction: column; gap: 9px; }
+        }
+    </style>
+</head>
+
+<body>
+    <a class="button skip-link" href="#workspace-main">Skip to workspace</a>
+    <header class="topbar">
+        <a class="brand" href="#think"><span class="brand-mark" aria-hidden="true">N</span> Neurosonic</a>
+        <div class="actions">
+            <span class="runtime-indicator"><span class="dot" id="statusDot" aria-hidden="true"></span><span id="statusOnlineText" role="status">Checking runtime</span></span>
+            <button type="button" class="button menu-toggle" id="menuToggle" aria-controls="workspaceNav" aria-expanded="false">Menu</button>
+        </div>
+    </header>
+
+    <div class="workspace">
+        <nav class="sidebar" id="workspaceNav" aria-label="Workspace">
+            <div class="nav-group">
+                <p class="nav-label">Workspace</p>
+                <a class="nav-link" href="#think" data-plugin="think" aria-current="page"><span class="nav-icon" aria-hidden="true">✦</span>Think</a>
+                <a class="nav-link" href="#clinical" data-plugin="clinical"><span class="nav-icon" aria-hidden="true">＋</span>Clinical &amp; Research</a>
+                <a class="nav-link" href="#knowledge" data-plugin="knowledge"><span class="nav-icon" aria-hidden="true">▤</span>Knowledge</a>
+            </div>
+            <div class="nav-group">
+                <p class="nav-label">System</p>
+                <a class="nav-link" href="#memory" data-plugin="memory"><span class="nav-icon" aria-hidden="true">◈</span>Memory</a>
+                <a class="nav-link" href="#agents" data-plugin="agents"><span class="nav-icon" aria-hidden="true">◎</span>Agents</a>
+                <a class="nav-link" href="#nodes" data-plugin="nodes"><span class="nav-icon" aria-hidden="true">↔</span>Communication</a>
+                <a class="nav-link" href="#gram" data-plugin="gram"><span class="nav-icon" aria-hidden="true">⌘</span>GRAM</a>
+            </div>
+            <div class="nav-group">
+                <p class="nav-label">Tools</p>
+                <a class="nav-link" href="#labs" data-plugin="labs"><span class="nav-icon" aria-hidden="true">⋇</span>Labs</a>
+                <a class="nav-link" href="#marketplace" data-plugin="marketplace"><span class="nav-icon" aria-hidden="true">▦</span>Marketplace</a>
+                <a class="nav-link" href="#profile" data-plugin="profile"><span class="nav-icon" aria-hidden="true">○</span>Profile</a>
+                <a class="nav-link" href="#settings" data-plugin="settings"><span class="nav-icon" aria-hidden="true">⊙</span>Settings</a>
+            </div>
+        </nav>
+
+        <main class="main-area" id="workspace-main" tabindex="-1">
+            <div class="layout">
+                <section class="view" id="thinkPanel" aria-labelledby="thinkTitle">
+                    <div class="view-header">
+                        <h1 id="thinkTitle" tabindex="-1">Think</h1>
+                        <div class="actions">
+                            <button class="button" type="button" id="clearChat" disabled>Clear</button>
+                            <button class="button" type="button" id="exportChat" disabled>Export</button>
+                        </div>
+                    </div>
+                    <div class="conversation">
+                        <div class="hero" id="chatWelcome">
+                            <h2>Neurosonic AI workspace</h2>
+                            <p>Explore a topic, summarize text, or develop ideas with the Clisonix AI assistant. You can ask follow-up questions and inspect the execution trace.</p>
+                            <div class="starter-prompts" role="group" aria-label="Suggested prompts">
+                                <button class="button" type="button" data-prompt="What is Neurosonic?">What is Neurosonic?</button>
+                                <button class="button" type="button" data-prompt="How can you help me?">How can you help me?</button>
+                                <button class="button" type="button" data-prompt="Explain HVO Memory in Neurosonic in simple terms.">Explain HVO Memory</button>
+                            </div>
+                            <a class="quick-link" href="#clinical">Check an EEG file <span aria-hidden="true">↗</span></a>
+                        </div>
+                        <div class="messages" id="chatMessages" role="log" aria-label="Conversation" tabindex="0" hidden></div>
+                        <form class="composer" id="chatForm">
+                            <label for="chatInput">Message Neurosonic</label>
+                            <div class="composer-row">
+                                <textarea id="chatInput" rows="2" placeholder="Type your question…" aria-describedby="composerHelp" required></textarea>
+                                <button class="button primary" id="sendButton" type="submit" disabled>Send</button>
+                            </div>
+                            <p class="composer-help" id="composerHelp">Enter to send · Shift + Enter for a new line · Recent turns provide context in this chat.</p>
+                        </form>
+                    </div>
+                    <details class="trace card" id="traceDetails" hidden>
+                        <summary><span>Execution trace</span><span id="pipelineStatus" role="status">Ready</span></summary>
+                        <div class="pipeline" id="pipelineVisual"></div>
+                    </details>
+                </section>
+
+                <section class="view" id="pluginPanel" aria-labelledby="pluginTitle" hidden>
+                    <div class="view-header"><h1 id="pluginTitle" tabindex="-1"></h1></div>
+                    <div class="cards" id="pluginContent"></div>
+                    <div class="cards" id="clinicalContent" hidden></div>
+                </section>
+
+                <aside class="runtime" aria-labelledby="runtimeTitle">
+                    <h2 id="runtimeTitle">System status</h2>
+                    <dl>
+                        <div><dt>Model</dt><dd id="statusModel">—</dd></div>
+                        <div><dt>Lightning</dt><dd id="statusLightning">—</dd></div>
+                        <div><dt>DNA integrity</dt><dd id="introIntegrity">—</dd></div>
+                        <div><dt>Status API</dt><dd id="statusHeartbeat">—</dd></div>
+                    </dl>
+                    <details>
+                        <summary>Runtime details</summary>
+                        <p id="runtimeVersion">Version unavailable</p>
+                        <p id="statusHash">DNA hash unavailable</p>
+                        <p><a href="/api/health">Open health API</a></p>
+                    </details>
+                    <a href="/dashboard">Operations dashboard <span aria-hidden="true">↗</span></a>
+                </aside>
+            </div>
+            <footer class="footer"><div class="links" id="legalLinks"></div></footer>
+        </main>
+    </div>
+
+    <script>
+        const NeuroPluginRegistry = {
+            plugins: Object.create(null),
+            activePlugin: 'think',
+
+            register(name, config) {
+                this.plugins[name] = config;
+            },
+
+            render(name, container) {
+                const plugin = this.plugins[name];
+                const html = plugin.render();
+                if (container.dataset.content !== html) {
+                    container.innerHTML = html;
+                    container.dataset.content = html;
+                }
+                document.getElementById('pluginTitle').textContent = plugin.title;
+            },
+
+            list() {
+                return Object.keys(this.plugins);
+            }
+        };
+
+        const LEGAL_LINKS = [
+            { label: 'Terms', href: '/docs/legal/LICENSE.md' },
+            { label: 'Privacy', href: '/docs/legal/PRIVACY.md' },
+            { label: 'Legal notice', href: '/docs/legal/IMPRESSUM.md' },
+            { label: 'Security', href: '/SECURITY.md' },
+            { label: 'Community', href: '/docs/community/ROADMAP.md' },
+            { label: 'Documentation', href: '/docs/wiki/Home.md' },
+            { label: 'Contact', href: 'mailto:clisonix@pm.me' }
+        ];
+
+        function renderFooterLinks() {
+            const container = document.getElementById('legalLinks');
+            for (const link of LEGAL_LINKS) {
+                const anchor = document.createElement('a');
+                anchor.href = link.href;
+                anchor.textContent = link.label;
+                container.appendChild(anchor);
+            }
+
+            const cookiesButton = document.createElement('button');
+            cookiesButton.type = 'button';
+            cookiesButton.textContent = 'Cookie preferences';
+            cookiesButton.addEventListener('click', () => {
+                const next = localStorage.getItem('cookie_preferences') === 'accepted' ? 'declined' : 'accepted';
+                localStorage.setItem('cookie_preferences', next);
+                cookiesButton.textContent = next === 'accepted' ? 'Cookies accepted · change' : 'Cookies declined · change';
+            });
+            container.appendChild(cookiesButton);
+
+            const privacyButton = document.createElement('button');
+            privacyButton.type = 'button';
+            privacyButton.textContent = 'Do not share my personal information';
+            privacyButton.addEventListener('click', () => {
+                localStorage.setItem('do_not_share_personal_info', 'true');
+                privacyButton.textContent = 'Privacy preference saved';
+            });
+            container.appendChild(privacyButton);
+        }
+
+        // ====================================================================
+        // PLUGIN DEFINITIONS
+        // ====================================================================
+
+        NeuroPluginRegistry.register('memory', {
+            title: 'Memory',
+            render: function () {
+                return renderRuntimeCategory('Registered memory modules', 'memory');
+            }
+        });
+
+        NeuroPluginRegistry.register('agents', {
+            title: 'Agents',
+            render: function () {
+                return renderRuntimeCategory('Registered agents', 'agent');
+            }
+        });
+
+        NeuroPluginRegistry.register('knowledge', {
+            title: 'Knowledge',
+            render: function () {
+                return renderRuntimeCategory('AI and knowledge modules', 'ai');
+            }
+        });
+
+        NeuroPluginRegistry.register('nodes', {
+            title: 'Communication',
+            render: function () {
+                return renderRuntimeCategory('Communication modules', 'communication');
+            }
+        });
+
+        NeuroPluginRegistry.register('marketplace', {
+            title: 'Marketplace',
+            render: function () {
+                return renderRuntimeCategory('Economy modules', 'economy');
+            }
+        });
+
+        NeuroPluginRegistry.register('labs', {
+            title: 'Clisonix City Labs',
+            render() {
+                return `<div class="card">
+                    <p>Browse the Clisonix laboratory network. Each lab has its own workspace.</p>
+                    <div class="actions">
+                        <button class="button" type="button" id="reloadCityLabs">Refresh lab status</button>
+                        <a href="https://www.clisonix.com/labs">Open City Labs in Clisonix</a>
+                    </div>
+                    <p id="cityLabsStatus" role="status">Loading City Labs…</p>
+                </div>
+                <ul class="lab-grid lab-list" id="cityLabsList" aria-label="City Labs"></ul>`;
+            }
+        });
+
+        let cityLabsRequest = 0;
+
+        async function loadCityLabs() {
+            const status = document.getElementById('cityLabsStatus');
+            const list = document.getElementById('cityLabsList');
+            const button = document.getElementById('reloadCityLabs');
+            const request = ++cityLabsRequest;
+            button.disabled = true;
+            status.textContent = 'Loading City Labs…';
+            list.replaceChildren();
+            try {
+                const snapshot = await apiGet('/api/ui/city-labs');
+                if (request !== cityLabsRequest || !list.isConnected) return;
+                const labs = snapshot.laboratories;
+                for (const lab of labs) {
+                    const card = document.createElement('li');
+                    card.className = 'card';
+                    const title = document.createElement('h2');
+                    title.textContent = lab.name;
+                    const location = document.createElement('p');
+                    location.textContent = `${lab.city}, ${lab.country}`;
+                    const description = document.createElement('p');
+                    description.textContent = lab.function;
+                    const state = document.createElement('p');
+                    state.className = 'lab-state';
+                    const runtime = {healthy: 'Online', degraded: 'Degraded', unavailable: 'Unavailable'}[lab.status] || 'Unverified';
+                    state.textContent = `Runtime: ${runtime} · Analysis: ${lab.analysis_ready ? 'ready' : 'unverified'}`;
+                    const link = document.createElement('a');
+                    link.href = `https://www.clisonix.com/labs/${encodeURIComponent(lab.lab_id)}`;
+                    link.textContent = `Open ${lab.name}`;
+                    card.append(title, location, description, state, link);
+                    list.append(card);
+                }
+                status.textContent = labs.length ? `${labs.length} registered labs` : 'The registry returned no labs.';
+            } catch {
+                if (request === cityLabsRequest) status.textContent = 'City Labs registry unavailable. Refresh to try again.';
+            } finally {
+                if (request === cityLabsRequest) button.disabled = false;
+            }
+        }
+
+        NeuroPluginRegistry.register('clinical', {
+            title: 'Clinical & Research',
+            render: function () {
+                return `
+                    <div class="card">
+                        <h2>EEG file check</h2>
+                        <p>Inspect a de-identified EDF or EDF+ export. The file stays in your browser.</p>
+                        <label for="edfFile">EEG file</label>
+                        <input id="edfFile" type="file" accept=".edf" onchange="checkEdfFile(this)">
+                        <p id="edfResult" role="status">Choose a file to check its header and record sizes.</p>
+                        <button class="button" id="edfReport" type="button" disabled>Download technical report (JSON)</button>
+                        <a href="https://www.edfplus.info/specs/edfplus.html" target="_blank" rel="noopener noreferrer">EDF+ specification</a>
+                    </div>
+                    <div class="card">
+                        <h2>Imaging and scanners · Planned</h2>
+                        <p>Retrieve study metadata and images from a test PACS through DICOMweb. Validate with the clinic's device model and software version.</p>
+                        <a href="https://www.gehealthcare.com/en-us/products/interoperability/dicom-conformance-statements" target="_blank" rel="noopener noreferrer">GE HealthCare conformance</a>
+                        · <a href="https://www.siemens-healthineers.com/services/it-standards/dicom" target="_blank" rel="noopener noreferrer">Siemens Healthineers conformance</a>
+                    </div>
+                    <div class="card">
+                        <h2>Therapy and rehabilitation · Planned</h2>
+                        <p>Import session records for clinician review. A BTL pilot requires the supported export for the specific model and software version.</p>
+                    </div>
+                    <div class="card">
+                        <h2>Research workspace · Planned</h2>
+                        <p>Link approved datasets to protocols. AGI Sheet will track inputs and review status, Excel Core will run worksheet formulas and export XLSX, and NanoCube with MegaLayer will track provenance and versioned analysis runs.</p>
+                        <a href="https://hl7.org/fhir/provenance.html" target="_blank" rel="noopener noreferrer">HL7 FHIR Provenance</a>
+                    </div>`;
+            }
+        });
+
+        function edfInteger(bytes, offset, length) {
+            const text = new TextDecoder().decode(bytes.subarray(offset, offset + length)).trim();
+            const value = /^-?\d+$/.test(text) ? Number(text) : NaN;
+            if (!Number.isSafeInteger(value)) throw new Error('Invalid numeric field in the EDF header.');
+            return value;
+        }
+
+        async function inspectEdf(file) {
+            const fixedHeader = new Uint8Array(await file.slice(0, 256).arrayBuffer());
+            if (fixedHeader.length !== 256 || edfInteger(fixedHeader, 0, 8) !== 0) {
+                throw new Error('Unsupported or incomplete EDF header.');
+            }
+
+            const headerBytes = edfInteger(fixedHeader, 184, 8);
+            const declaredRecords = edfInteger(fixedHeader, 236, 8);
+            const signals = edfInteger(fixedHeader, 252, 4);
+            if (signals < 1 || headerBytes !== 256 * (signals + 1) || file.size < headerBytes) {
+                throw new Error('Signal count and header size do not match.');
+            }
+
+            const reserved = new TextDecoder().decode(fixedHeader.subarray(192, 236)).trim();
+            const format = reserved.startsWith('EDF+C') ? 'EDF+C' : reserved.startsWith('EDF+D') ? 'EDF+D' : 'EDF';
+            const signalHeader = new Uint8Array(await file.slice(256, headerBytes).arrayBuffer());
+            const labels = new TextDecoder().decode(signalHeader.subarray(0, signals * 16));
+            let samples = 0;
+            let annotations = 0;
+            for (let index = 0; index < signals; index += 1) {
+                const count = edfInteger(signalHeader, 216 * signals + 8 * index, 8);
+                if (count < 1) throw new Error('A signal has no samples per record.');
+                samples += count;
+                if (labels.slice(index * 16, (index + 1) * 16).trim() === 'EDF Annotations') annotations += 1;
+            }
+            if (format !== 'EDF' && annotations === 0) throw new Error('Missing EDF+ annotation channel.');
+
+            const records = (file.size - headerBytes) / (samples * 2);
+            if (!Number.isSafeInteger(records) || records < 1
+                || (declaredRecords !== -1 && declaredRecords !== records)) {
+                throw new Error('Data size does not match the EDF record layout.');
+            }
+            return { format, channels: signals - annotations, records };
+        }
+
+        let edfCheck = 0;
+
+        async function checkEdfFile(input) {
+            const sequence = ++edfCheck;
+            const output = document.getElementById('edfResult');
+            const report = document.getElementById('edfReport');
+            report.disabled = true;
+            report.onclick = null;
+            const file = input.files[0];
+            if (!file) {
+                output.textContent = 'Choose a file to check its header and record sizes.';
+                return;
+            }
+            output.textContent = 'Checking file…';
+            try {
+                const result = await inspectEdf(file);
+                if (sequence !== edfCheck) return;
+                output.textContent = `${result.format} structure check passed · ${result.channels} signals · ${result.records} data records.`;
+                const payload = {
+                    schema_version: 1,
+                    check: 'edf_header_and_record_size',
+                    checked_at: new Date().toISOString(),
+                    ...result,
+                };
+                report.onclick = () => downloadFile(
+                    JSON.stringify(payload, null, 2), 'neurosonic-edf-check.json', 'application/json'
+                );
+                report.disabled = false;
+            } catch (error) {
+                if (sequence !== edfCheck) return;
+                output.textContent = error.message || 'The file could not be checked.';
+            }
+        }
+
+        NeuroPluginRegistry.register('profile', {
+            title: 'Profile',
+            render: function () {
+                return renderRuntimeProfile();
+            }
+        });
+
+        NeuroPluginRegistry.register('settings', {
+            title: 'Settings',
+            render: function () {
+                return renderRuntimeSettings();
+            }
+        });
+
+        NeuroPluginRegistry.register('gram', {
+            title: 'GRAM',
+            render: function () {
+                return renderGramRuntime();
+            }
+        });
+
+        // Runtime panels use only data returned by the public Neurosonic API.
+        // An unavailable endpoint remains visible as unavailable; it is never replaced by demo content.
+        let runtimeSnapshot = { health: null, genome: null, gram: null };
+
+        function escapeRuntimeText(value) {
+            const element = document.createElement('span');
+            element.textContent = String(value ?? '—');
+            return element.innerHTML;
+        }
+
+        function runtimePackages(category) {
+            const packages = runtimeSnapshot.genome?.packages;
+            return Array.isArray(packages) ? packages.filter((item) => item.category === category) : [];
+        }
+
+        function renderRuntimeCategory(title, category) {
+            const packages = runtimePackages(category);
+            const content = packages.length
+                ? `<ul class="module-list">${packages.map(item => `
+                    <li><strong>${escapeRuntimeText(item.name)}</strong>
+                    <small>${escapeRuntimeText(item.id)} · ${escapeRuntimeText(item.version)}</small></li>`).join('')}</ul>`
+                : `<p>${runtimeSnapshot.genome ? 'No modules are registered in this category.' : 'Module registry unavailable.'}</p>`;
+            return `<div class="card"><h2>${escapeRuntimeText(title)}</h2>${content}</div>`;
+        }
+
+        function renderFields(title, fields) {
+            const rows = Object.entries(fields).map(([label, value]) =>
+                `<dt>${escapeRuntimeText(label)}</dt><dd>${escapeRuntimeText(value)}</dd>`).join('');
+            return `<div class="card"><h2>${title}</h2><dl class="fields">${rows}</dl></div>`;
+        }
+
+        function renderRuntimeProfile() {
+            return renderFields('Local profile', {
+                Name: localStorage.getItem('profile_name'),
+                Role: localStorage.getItem('profile_role'),
+                'Node ID': localStorage.getItem('profile_id'),
+            });
+        }
+
+        function renderRuntimeSettings() {
+            return renderFields('Workspace configuration', {
+                Version: runtimeSnapshot.health?.api_version,
+                Language: document.documentElement.lang === 'en' ? 'English' : document.documentElement.lang,
+                Theme: 'Dark',
+            });
+        }
+
+        function renderGramRuntime() {
+            const gram = runtimeSnapshot.gram;
+            return renderFields('Mesh connection', {
+                Status: gram?.available ? 'Available' : 'Unavailable',
+                Service: gram?.service,
+                Endpoint: gram?.endpoint,
+                Detail: gram?.reason,
+            });
+        }
+
+        const nav = document.getElementById('workspaceNav');
+        const menuToggle = document.getElementById('menuToggle');
+
+        function setMenuOpen(open) {
+            nav.classList.toggle('is-open', open);
+            menuToggle.setAttribute('aria-expanded', String(open));
+        }
+
+        function switchPlugin(name, focus = false) {
+            if (name !== 'think' && !Object.hasOwn(NeuroPluginRegistry.plugins, name)) return;
+            const showThink = name === 'think';
+            const clinical = name === 'clinical';
+            const content = document.getElementById('pluginContent');
+            const clinicalContent = document.getElementById('clinicalContent');
+            document.getElementById('thinkPanel').hidden = !showThink;
+            document.getElementById('pluginPanel').hidden = showThink;
+            content.hidden = clinical;
+            clinicalContent.hidden = !clinical;
+
+            const previousView = NeuroPluginRegistry.activePlugin;
+            NeuroPluginRegistry.activePlugin = name;
+            if (!showThink) NeuroPluginRegistry.render(name, clinical ? clinicalContent : content);
+            if (name === 'labs' && previousView !== name) {
+                document.getElementById('reloadCityLabs').addEventListener('click', loadCityLabs);
+                loadCityLabs();
+            }
+            for (const link of nav.querySelectorAll('[data-plugin]')) {
+                if (link.dataset.plugin === name) link.setAttribute('aria-current', 'page');
+                else link.removeAttribute('aria-current');
+            }
+            setMenuOpen(false);
+            if (focus) document.getElementById(showThink ? 'thinkTitle' : 'pluginTitle').focus();
+            if (name !== previousView && !showThink) {
+                document.dispatchEvent(new CustomEvent('plugin-mounted', { detail: { name } }));
+            }
+        }
+
+        function followHash(focus = false) {
+            const name = window.location.hash.slice(1);
+            if (name === 'workspace-main') return;
+            switchPlugin(Object.hasOwn(NeuroPluginRegistry.plugins, name) ? name : 'think', focus);
+        }
+
+        const localPreview = ['localhost', '127.0.0.1'].includes(window.location.hostname)
+            && ['5500', '5501'].includes(window.location.port);
+        const apiBase = typeof window.NEUROSONIC_API_BASE === 'string'
+            ? window.NEUROSONIC_API_BASE
+            : localPreview ? 'http://127.0.0.1:8000' : '';
+
+        async function apiRequest(endpoint, options) {
+            const response = await fetch(apiBase + endpoint, options);
+            if (!response.ok) throw new Error(`HTTP ${response.status}`);
+            return response.json();
+        }
+
+        function apiGet(endpoint) {
+            return apiRequest(endpoint, { method: 'GET', signal: AbortSignal.timeout(7000) });
+        }
+
+        function apiPost(endpoint, body, signal) {
+            return apiRequest(endpoint, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(body),
+                signal,
+            });
+        }
+
+        let pendingChat = null;
+        let conversationHistory = [];
+
+        function renderTrace(trace) {
+            const visual = document.getElementById('pipelineVisual');
+            visual.replaceChildren();
+            const steps = Array.isArray(trace?.pipeline) ? trace.pipeline : [];
+            const labels = {
+                ui_prompt: 'Prompt', bridge_process: 'Lightning', llm_generate: 'Model generation',
+                scanner: 'Scanner', intent: 'Intent', planner: 'Planner', memory: 'Memory',
+                knowledge: 'Knowledge', reasoning: 'Output check', validator: 'Validator', response: 'Response',
+            };
+            for (const step of steps) {
+                const status = step.status === 'not_instrumented' ? 'untracked' : step.status;
+                const chip = document.createElement('span');
+                chip.className = step.entered === true && status === 'ok' ? 'step done' : 'step';
+                chip.textContent = `${labels[step.step] || step.step} · ${status}`;
+                visual.appendChild(chip);
+            }
+        }
+
+        const chatInput = document.getElementById('chatInput');
+        const sendButton = document.getElementById('sendButton');
+        const traceDetails = document.getElementById('traceDetails');
+
+        function syncComposer() {
+            sendButton.disabled = pendingChat !== null || !chatInput.value.trim();
+            sendButton.textContent = pendingChat ? 'Sending…' : 'Send';
+        }
+
+        async function sendMessage() {
+            const prompt = chatInput.value.trim();
+            if (!prompt || pendingChat) return;
+
+            const request = new AbortController();
+            pendingChat = request;
+            chatInput.value = '';
+            syncComposer();
+            addMessage('user', prompt);
+            renderTrace(null);
+            traceDetails.hidden = false;
+            setStatusText('pipelineStatus', 'Processing…');
+
+            try {
+                const result = await apiPost('/api/shell/think', { prompt, history: conversationHistory }, request.signal);
+                if (pendingChat !== request) return;
+                renderTrace(result.trace);
+                const successful = result.success === true && typeof result.response === 'string' && result.response.trim();
+                setStatusText('pipelineStatus', successful ? 'Completed' : 'Failed');
+                if (successful) {
+                    addMessage('ai', result.response, result);
+                    conversationHistory = [...conversationHistory,
+                        { role: 'user', content: [...prompt].slice(0, 4000).join('') },
+                        { role: 'assistant', content: [...result.response].slice(0, 4000).join('') },
+                    ].slice(-6);
+                } else {
+                    addMessage('system', result.error || 'The runtime returned no answer.', result);
+                }
+            } catch (error) {
+                if (pendingChat !== request) return;
+                setStatusText('pipelineStatus', 'Unavailable');
+                addMessage('system', `Thinking service unavailable (${error.message}).`);
+            } finally {
+                if (pendingChat === request) {
+                    pendingChat = null;
+                    syncComposer();
+                }
+            }
+        }
+
+        function addMessage(type, value, result = null) {
+            const container = document.getElementById('chatMessages');
+            const message = document.createElement('div');
+            message.className = `message ${type === 'user' ? 'user' : 'ai'}`;
+            const addLine = (className, text) => {
+                const line = document.createElement('div');
+                line.className = className;
+                line.textContent = text;
+                message.appendChild(line);
+            };
+
+            addLine('sender', { user: '👤 You', ai: '🧠 NEUROSONIC AI', system: 'Runtime' }[type]);
+            addLine('text', value);
+            addLine('meta', new Date().toLocaleTimeString());
+
+            const trace = result?.trace;
+            if (type === 'ai') {
+                const details = [result.generation === 'local_conversation'
+                    ? 'Local conversation response'
+                    : result.verification?.source_verified === true
+                        ? 'Sources checked' : 'Generated by model · factual verification unavailable'];
+                if (result.intent?.language === 'sq') details.push('Albanian');
+                if (result.intent?.language === 'de') details.push('German');
+                if (result.sources?.includes('/api/genome')) details.push('Genome registry context used');
+                addLine('details', details.join(' · '));
+            }
+            if (trace) {
+                const entries = [
+                    result.model && `Model: ${result.model}`,
+                    trace.output_hash && `Response SHA-256: ${trace.output_hash}`,
+                    trace.trace_id && `Trace: ${trace.trace_id}`,
+                    trace.engine && `Engine: ${trace.engine}`,
+                    Number.isFinite(trace.elapsed_ms) && `Answer time: ${Math.round(trace.elapsed_ms)} ms`,
+                    trace.echo_detected && 'Echo detected',
+                ].filter(Boolean);
+                if (entries.length) {
+                    const disclosure = document.createElement('details');
+                    disclosure.className = 'details';
+                    const summary = document.createElement('summary');
+                    summary.textContent = 'Response details';
+                    disclosure.appendChild(summary);
+                    for (const entry of entries) {
+                        const line = document.createElement('div');
+                        line.textContent = entry;
+                        disclosure.appendChild(line);
+                    }
+                    message.appendChild(disclosure);
+                }
+            }
+
+            document.getElementById('chatWelcome').hidden = true;
+            container.hidden = false;
+            container.appendChild(message);
+            document.getElementById('clearChat').disabled = false;
+            document.getElementById('exportChat').disabled = false;
+            container.scrollTop = container.scrollHeight;
+        }
+
+        function clearConversation() {
+            pendingChat?.abort();
+            pendingChat = null;
+            conversationHistory = [];
+            syncComposer();
+            const messages = document.getElementById('chatMessages');
+            messages.replaceChildren();
+            messages.hidden = true;
+            document.getElementById('chatWelcome').hidden = false;
+            document.getElementById('clearChat').disabled = true;
+            document.getElementById('exportChat').disabled = true;
+            traceDetails.open = false;
+            traceDetails.hidden = true;
+            renderTrace(null);
+            setStatusText('pipelineStatus', 'Ready');
+            chatInput.focus();
+        }
+
+        function exportChat() {
+            const messages = document.getElementById('chatMessages').innerHTML;
+            downloadFile('<!doctype html><meta charset="utf-8"><title>Neurosonic chat</title>' + messages,
+                'neurosonic_chat.html', 'text/html');
+        }
+
+        function downloadFile(content, filename, contentType) {
+            const blob = new Blob([content], { type: contentType });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = filename;
+            a.click();
+            setTimeout(() => URL.revokeObjectURL(a.href), 0);
+        }
+
+        function setStatusText(id, value) {
+            const element = document.getElementById(id);
+            if (element.textContent !== value) element.textContent = value;
+        }
+
+        function renderSystemStatus(latency) {
+            const health = runtimeSnapshot.health;
+            const lightningOnline = health?.lightning_service === true;
+            const modelOnline = health?.llm_service === true;
+            const dnaOK = health?.dna_integrity === true;
+            const status = !health ? 'Offline' : lightningOnline && modelOnline && dnaOK ? 'Online' : 'Degraded';
+            document.getElementById('statusDot').className = `dot ${status.toLowerCase()}`;
+            setStatusText('statusOnlineText', status);
+            setStatusText('statusModel', !health ? '—' : modelOnline ? health.llm_model || 'Ready' : 'Unavailable');
+            setStatusText('statusLightning', !health ? '—' : lightningOnline ? 'Online' : 'Unavailable');
+            setStatusText('introIntegrity', !health ? '—' : dnaOK ? 'OK' : 'Check failed');
+            setStatusText('statusHeartbeat', health ? `${latency} ms` : 'Unavailable');
+            setStatusText('statusHash', health?.dna_hash ? `DNA: ${health.dna_hash}` : 'DNA hash unavailable');
+            window.NEUROSONIC_RUNTIME_VERSION = health?.api_version ?? null;
+            setStatusText('runtimeVersion', health?.api_version ? `Version ${health.api_version}` : 'Version unavailable');
+        }
+
+        async function updateStatus() {
+            const started = performance.now();
+            try {
+                const runtime = await apiGet('/api/ui/runtime');
+                if (!runtime.health || !runtime.genome) throw new Error('Incomplete runtime snapshot');
+                runtimeSnapshot = { health: runtime.health, genome: runtime.genome, gram: runtime.gram };
+            } catch {
+                runtimeSnapshot = { health: null, genome: null, gram: null };
+            }
+            renderSystemStatus(Math.round(performance.now() - started));
+
+            const active = NeuroPluginRegistry.activePlugin;
+            if (!['think', 'clinical', 'profile', 'labs'].includes(active)) {
+                NeuroPluginRegistry.render(active, document.getElementById('pluginContent'));
+            }
+            setTimeout(updateStatus, 8000);
+        }
+
+        menuToggle.addEventListener('click', () => setMenuOpen(menuToggle.getAttribute('aria-expanded') === 'false'));
+        window.addEventListener('hashchange', () => followHash(true));
+        document.querySelectorAll('a[href^="#"]:not(.skip-link)').forEach(link => {
+            link.addEventListener('click', event => {
+                if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+                event.preventDefault();
+                if (link.hash !== window.location.hash) history.pushState(null, '', link.hash);
+                followHash(true);
+            });
+        });
+        document.addEventListener('keydown', event => {
+            if (event.key === 'Escape' && menuToggle.getAttribute('aria-expanded') === 'true') {
+                setMenuOpen(false);
+                menuToggle.focus();
+            }
+            if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
+                event.preventDefault();
+                if (window.location.hash === '#think') switchPlugin('think');
+                else {
+                    history.pushState(null, '', '#think');
+                    switchPlugin('think');
+                }
+                chatInput.focus();
+            }
+        });
+
+        document.querySelectorAll('[data-prompt]').forEach(button => {
+            button.addEventListener('click', () => {
+                if (!chatInput.value.trim()) {
+                    chatInput.value = button.dataset.prompt;
+                    syncComposer();
+                }
+                chatInput.focus();
+            });
+        });
+        chatInput.addEventListener('input', syncComposer);
+        chatInput.addEventListener('keydown', event => {
+            if (event.key === 'Enter' && !event.shiftKey && !event.isComposing) {
+                event.preventDefault();
+                if (!sendButton.disabled) document.getElementById('chatForm').requestSubmit();
+            }
+        });
+        document.getElementById('chatForm').addEventListener('submit', event => {
+            event.preventDefault();
+            sendMessage();
+        });
+        document.getElementById('clearChat').addEventListener('click', clearConversation);
+        document.getElementById('exportChat').addEventListener('click', exportChat);
+
+        followHash();
+        renderFooterLinks();
+        updateStatus();
+        document.dispatchEvent(new CustomEvent('shell-ready', {
+            detail: {
+                version: window.NEUROSONIC_RUNTIME_VERSION || null,
+                plugins: NeuroPluginRegistry.list(),
+                activePlugin: NeuroPluginRegistry.activePlugin,
+            }
+        }));
+    </script>
+</body>
+
+<!-- cspell:enable -->
+</html>

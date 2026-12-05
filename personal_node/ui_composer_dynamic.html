@@ -1,0 +1,1104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Neurosonic Personal UI Composer</title>
+  <style>
+    * { box-sizing: border-box; }
+    :root {
+      --bg: #070d1a;
+      --bg-2: #0d1630;
+      --panel: rgba(17, 25, 44, 0.82);
+      --panel-strong: rgba(13, 19, 35, 0.96);
+      --panel-alt: rgba(26, 35, 61, 0.9);
+      --border: rgba(160, 177, 255, 0.18);
+      --soft-border: rgba(167, 182, 255, 0.1);
+      --text: #edf4ff;
+      --text-soft: #a5b5d8;
+      --text-muted: #7f8db8;
+      --primary: #8b5cf6;
+      --primary-2: #4cc9f0;
+      --success: #7ef0c2;
+      --shadow: rgba(8, 13, 28, 0.42);
+    }
+
+    body {
+      font-family: "Segoe UI", "Inter", sans-serif;
+      background:
+        radial-gradient(circle at top left, rgba(139, 92, 246, 0.14), transparent 27%),
+        radial-gradient(circle at bottom right, rgba(76, 201, 240, 0.14), transparent 25%),
+        linear-gradient(180deg, var(--bg) 0%, #050b15 100%);
+      color: var(--text);
+      margin: 0;
+      min-height: 100vh;
+    }
+
+    .wrap {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 28px 20px 48px;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      padding: 0 4px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      background: rgba(139, 92, 246, 0.1);
+      border: 1px solid rgba(182, 162, 255, 0.2);
+      border-radius: 999px;
+      color: #e6dcff;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      font-size: 11px;
+      text-transform: uppercase;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.08);
+    }
+
+    .brand::before {
+      content: "";
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--primary), var(--primary-2));
+      box-shadow: 0 0 18px rgba(139, 92, 246, 0.7);
+    }
+
+    .card {
+      background: linear-gradient(180deg, rgba(18, 28, 49, 0.92), rgba(11, 18, 31, 0.9));
+      border: 1px solid var(--border);
+      border-radius: 28px;
+      padding: 22px 24px;
+      margin-bottom: 18px;
+      box-shadow: 0 22px 50px var(--shadow);
+      -webkit-backdrop-filter: blur(14px);
+      backdrop-filter: blur(14px);
+    }
+
+    .hero {
+      padding: 28px 26px 18px;
+      background:
+        linear-gradient(135deg, rgba(120, 90, 255, 0.12), rgba(35, 80, 140, 0.12)),
+        rgba(13, 20, 36, 0.88);
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(2.2rem, 4vw, 3.5rem);
+      line-height: 1.02;
+      color: var(--text);
+      letter-spacing: -0.06em;
+      font-weight: 700;
+    }
+
+    .muted {
+      color: var(--text-soft);
+      font-size: 13px;
+    }
+
+    .hero-sub {
+      margin-top: 12px;
+      max-width: 760px;
+      font-size: 16px;
+      line-height: 1.6;
+      color: #d1d9f5;
+    }
+
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    .chip {
+      background: rgba(148, 163, 255, 0.08);
+      border: 1px solid rgba(181, 191, 255, 0.18);
+      color: #ebf1ff;
+      border-radius: 999px;
+      padding: 9px 14px;
+      font-size: 13px;
+      cursor: pointer;
+      transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .chip:hover {
+      transform: translateY(-1px);
+      background: rgba(107, 127, 255, 0.12);
+      border-color: rgba(185, 201, 255, 0.3);
+    }
+
+    .workspace-grid {
+      display: grid;
+      grid-template-columns: 1.35fr 0.9fr;
+      gap: 18px;
+      align-items: start;
+      margin-top: 18px;
+    }
+
+    /* --- Chat --- */
+    .chat-shell {
+      background: linear-gradient(180deg, rgba(11, 17, 30, 0.96), rgba(10, 15, 27, 0.96));
+      border: 1px solid var(--border);
+      border-radius: 28px;
+      overflow: hidden;
+      box-shadow: 0 20px 42px rgba(3, 7, 19, 0.35);
+    }
+
+    .chat-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 16px;
+      border-bottom: 1px solid rgba(145, 168, 255, 0.12);
+      background: rgba(18, 27, 47, 0.7);
+    }
+
+    .tool-group { display: flex; align-items: center; gap: 8px; }
+    .mini-btn {
+      width: 32px; height: 32px; border-radius: 10px;
+      border: 1px solid rgba(171, 188, 255, 0.18);
+      background: rgba(255,255,255,0.02);
+      color: #dfe8ff;
+      cursor: pointer;
+      font-size: 16px;
+      transition: transform 0.2s ease, background 0.2s ease;
+    }
+    .mini-btn:hover { transform: translateY(-1px); background: rgba(255,255,255,0.04); }
+
+    .chat-log {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      max-height: 420px;
+      overflow-y: auto;
+      padding: 18px 18px 10px;
+      background: linear-gradient(180deg, rgba(6, 11, 20, 0.18), rgba(11, 19, 31, 0.12));
+    }
+
+    .msg {
+      max-width: 78%;
+      padding: 12px 16px;
+      border-radius: 18px;
+      line-height: 1.55;
+      white-space: pre-wrap;
+      font-size: 15px;
+    }
+    .msg.user {
+      align-self: flex-end;
+      background: linear-gradient(135deg, rgba(123, 92, 255, 0.96), rgba(76, 201, 240, 0.92));
+      color: white;
+      border-bottom-right-radius: 7px;
+      box-shadow: 0 14px 28px rgba(92, 105, 255, 0.28);
+    }
+    .msg.assistant {
+      align-self: flex-start;
+      background: rgba(18, 27, 47, 0.95);
+      border: 1px solid rgba(140, 165, 255, 0.18);
+      border-bottom-left-radius: 7px;
+      color: #ebf1ff;
+    }
+    .msg.system {
+      align-self: center;
+      color: var(--text-soft);
+      font-size: 12px;
+      background: transparent;
+      padding: 4px 8px;
+    }
+
+    .chat-input-row {
+      display: flex;
+      gap: 10px;
+      padding: 14px 18px 18px;
+      background: rgba(12,18,31,0.85);
+      border-top: 1px solid rgba(145, 168, 255, 0.12);
+    }
+    .chat-input-row textarea {
+      flex: 1;
+      min-height: 62px;
+      resize: vertical;
+      background: rgba(14, 20, 35, 0.92);
+      color: var(--text);
+      border: 1px solid rgba(147, 169, 255, 0.18);
+      border-radius: 16px;
+      padding: 14px 16px;
+      font-size: 15px;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.04);
+    }
+    .chat-input-row textarea:focus {
+      outline: none;
+      border-color: rgba(140, 165, 255, 0.38);
+      box-shadow: 0 0 0 3px rgba(124, 92, 255, 0.12);
+    }
+    .send-btn {
+      border: 0;
+      border-radius: 16px;
+      padding: 0 24px;
+      background: linear-gradient(135deg, #8b5cf6, #44c3f6);
+      color: #fff;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 15px;
+      min-width: 120px;
+      box-shadow: 0 12px 24px rgba(86, 88, 232, 0.2);
+    }
+    .send-btn:disabled { opacity: 0.6; cursor: wait; }
+    .typing { display: inline-flex; gap: 4px; align-items: center; }
+    .typing span { width: 6px; height: 6px; border-radius: 50%; background: #d9b4ff; animation: blink 1.2s infinite ease-in-out; }
+    .typing span:nth-child(2) { animation-delay: .2s; }
+    .typing span:nth-child(3) { animation-delay: .4s; }
+    @keyframes blink { 0%, 80%, 100% { opacity: .2; } 40% { opacity: 1; } }
+
+    /* --- Preview --- */
+    .space-card {
+      min-height: 100%;
+      background: linear-gradient(180deg, rgba(17, 25, 44, 0.92), rgba(11, 16, 28, 0.94));
+      border: 1px solid var(--border);
+    }
+    .preview-head {
+      display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 12px;
+    }
+    .preview-head h3 {
+      margin: 0;
+      font-size: 1.4rem;
+      letter-spacing: -0.04em;
+      color: #f2f6ff;
+    }
+    .widgets {
+      display: grid; grid-template-columns: repeat(auto-fit,minmax(200px,1fr)); gap: 12px;
+      margin-top: 8px;
+    }
+    .widgets.board-mode {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      grid-auto-rows: 88px;
+      position: relative;
+    }
+    .widget {
+      position: relative;
+      background: linear-gradient(180deg, rgba(45, 46, 83, 0.7), rgba(18, 25, 42, 0.9));
+      border: 1px solid rgba(162, 150, 255, 0.16);
+      border-radius: 18px;
+      padding: 16px 14px 12px;
+      min-height: 126px;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.05);
+      overflow: hidden;
+    }
+    .widgets.board-mode .widget {
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+    }
+    .widget::before {
+      content: "";
+      display: block;
+      width: 42px;
+      height: 3px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #9f7aea, #4cc9f0);
+      margin-bottom: 12px;
+    }
+    .widget strong { color: #ecddff; font-size: 16px; }
+    .widget .muted { margin-top: 8px; display: block; }
+    .widget-body { flex: 1; overflow: auto; }
+    .board-toggle-row {
+      display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+    }
+    .board-toggle-btn {
+      border: 1px solid rgba(171, 188, 255, 0.24);
+      background: rgba(255,255,255,0.03);
+      color: #dfe8ff;
+      border-radius: 10px;
+      padding: 6px 12px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .board-toggle-btn.active {
+      background: linear-gradient(135deg, rgba(139,92,246,0.28), rgba(76,201,240,0.24));
+      border-color: rgba(180, 196, 255, 0.5);
+    }
+    .board-status { font-size: 11px; color: var(--text-muted); }
+    .board-only { display: none; }
+    .widgets.board-mode .board-only { display: block; }
+    .widget-drag-handle {
+      cursor: grab;
+      touch-action: none;
+      user-select: none;
+    }
+    .widgets.board-mode .widget-drag-handle { cursor: grab; }
+    .widget-drag-handle:active { cursor: grabbing; }
+    .widget-resize-handle {
+      position: absolute;
+      right: 4px;
+      bottom: 4px;
+      width: 16px;
+      height: 16px;
+      cursor: se-resize;
+      touch-action: none;
+      border-right: 2px solid rgba(200, 210, 255, 0.4);
+      border-bottom: 2px solid rgba(200, 210, 255, 0.4);
+      border-radius: 0 0 6px 0;
+    }
+    .widget-delete-btn {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      width: 22px;
+      height: 22px;
+      border-radius: 8px;
+      border: none;
+      background: rgba(255,255,255,0.06);
+      color: #ffb4c6;
+      cursor: pointer;
+      font-size: 12px;
+      line-height: 1;
+    }
+    .widget-delete-btn:hover { background: rgba(255, 100, 130, 0.22); }
+    .widget.is-dragging, .widget.is-resizing {
+      opacity: 0.85;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.4);
+      z-index: 5;
+    }
+    .empty-hint {
+      color: #a9b9e6;
+      font-size: 14px;
+      padding: 30px 16px;
+      text-align: center;
+      border: 1px dashed rgba(164, 175, 255, 0.2);
+      border-radius: 16px;
+      background: rgba(16, 22, 35, 0.7);
+    }
+
+    .professional-lock { display: flex; justify-content: flex-end; margin-top: 12px; }
+    .professional-btn {
+      background: linear-gradient(135deg, rgba(50, 38, 102, 0.96), rgba(92, 52, 163, 0.96));
+      color: white;
+      border: 0;
+      border-radius: 12px;
+      padding: 10px 18px;
+      cursor: pointer;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      font-size: 12px;
+      box-shadow: 0 10px 22px rgba(109, 40, 217, 0.28);
+      transition: filter 0.2s ease;
+    }
+    .professional-btn:hover { filter: brightness(1.08); }
+    details.advanced {
+      display: none;
+      margin-top: 10px;
+    }
+    details.advanced.visible { display: block; }
+    details.advanced summary { cursor: pointer; color: #9db0de; font-size: 13px; padding: 6px 0; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; }
+    label { display: block; font-size: 12px; color: #9fb0e6; margin-bottom: 4px; }
+    input, textarea, select { width: 100%; background: #0d1430; color: #e8ecff; border: 1px solid #2b3b77; border-radius: 8px; padding: 10px; font-size: 14px; }
+    button.secondary { border: 1px solid #2b3b77; border-radius: 10px; padding: 8px 14px; background: transparent; color: #cdd7ff; cursor: pointer; font-size: 13px; }
+    .row-actions { margin-top: 12px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+    .row-ack { margin-top: 8px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; font-size: 13px; color: #9fb0e6; }
+    .checkbox-auto { width: auto; }
+    .label-inline { margin: 0; }
+    .result { white-space: pre-wrap; background: #0a122a; border: 1px solid #253569; border-radius: 10px; padding: 12px; max-height: 260px; overflow: auto; font-size: 12px; }
+    .top-gap-sm { margin-top: 10px; }
+    .is-hidden { display: none; }
+
+    @media (max-width: 900px) {
+      .workspace-grid { grid-template-columns: 1fr; }
+      .wrap { padding-top: 20px; }
+      .card { border-radius: 22px; }
+      .chat-shell { border-radius: 22px; }
+      .msg { max-width: 88%; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+  <div class="topbar">
+    <div class="brand">Neurosonic</div>
+  </div>
+
+  <div class="card hero">
+    <h1>What would you like to do today?</h1>
+    <div class="chip-row">
+      <button class="chip" type="button">Organize my day</button>
+      <button class="chip" type="button">Create something</button>
+      <button class="chip" type="button">Track my work</button>
+      <button class="chip" type="button">Plan my week</button>
+    </div>
+  </div>
+
+  <div class="workspace-grid">
+    <div class="chat-shell">
+      <div class="chat-toolbar">
+        <div class="tool-group">
+          <button class="mini-btn" title="Microphone" type="button">🎙️</button>
+          <button class="mini-btn" title="Attach" type="button">📎</button>
+          <button class="mini-btn" title="Source" type="button">🔗</button>
+        </div>
+        <div class="muted">Conversation</div>
+      </div>
+
+      <div id="chatLog" class="chat-log">
+        <div class="msg assistant" id="composerGreeting">Connecting to the personal panel service…</div>
+      </div>
+      <div class="chat-input-row">
+        <textarea id="chatInput" placeholder="Talk to your AI... (Enter to send, Shift+Enter for a new line)"></textarea>
+        <button id="sendBtn" class="send-btn" onclick="sendChatMessage()">Send</button>
+      </div>
+    </div>
+
+    <div class="card space-card">
+      <div class="preview-head">
+        <h3>Your Space</h3>
+        <div class="board-toggle-row">
+          <span class="board-status" id="boardStatus"></span>
+          <button class="board-toggle-btn" id="boardToggleBtn" type="button" onclick="toggleBoardMode()">🔲 Arrange</button>
+        </div>
+      </div>
+      <div id="widgets" class="widgets">
+        <div class="empty-hint">Everything AI creates for you appears here.</div>
+      </div>
+    </div>
+  </div>
+
+    <div class="professional-lock">
+      <button class="professional-btn" id="toggleAdvanced" type="button" aria-expanded="false">Details</button>
+    </div>
+
+    <details class="advanced" id="advancedPanel">
+      <summary>⚙️ Advanced options (for technical users)</summary>
+
+      <div class="card top-gap-sm">
+        <div class="grid">
+          <div>
+            <label for="profile">Profile ID</label>
+            <input id="profile" title="Profile identifier" placeholder="Profile identifier" />
+          </div>
+          <div>
+            <label for="owner">Owner ID</label>
+            <input id="owner" title="Owner identifier" placeholder="Owner identifier" />
+          </div>
+        </div>
+        <div class="row-actions">
+          <button class="secondary" onclick="listProfiles()">List Profiles</button>
+          <span class="muted" id="status">Ready</span>
+        </div>
+        <div id="profiles" class="result top-gap-sm">No profiles loaded.</div>
+      </div>
+
+      <div class="card">
+        <h3>Personal Panel Builder</h3>
+        <p class="muted">Build the panel from your request through the live design service. Preview and saved panels are returned by the API.</p>
+        <div class="grid">
+          <div>
+            <label for="designPrompt">Panel request</label>
+            <textarea id="designPrompt" title="Panel request" placeholder="Describe the panel you need"></textarea>
+          </div>
+        </div>
+        <div class="row-actions">
+          <button class="secondary" onclick="buildPanel(false)">Preview panel</button>
+          <button class="secondary" onclick="buildPanel(true)">Save panel</button>
+        </div>
+        <div id="panelBuildResult" class="result top-gap-sm">No panel request sent.</div>
+      </div>
+
+      <div class="card">
+        <h3>Dynamic Plugins (Any Address)</h3>
+        <p class="muted">Use email, app endpoint, website, internal API, or local service. Third-party subscriptions, billing,
+          and contracts remain user responsibility.</p>
+        <div class="grid">
+          <div>
+            <label for="pluginAddress">Plugin Address</label>
+            <input id="pluginAddress" title="Plugin endpoint address" placeholder="https://service.example/api or mail@domain.com" />
+          </div>
+          <div>
+            <label for="pluginName">Plugin Name</label>
+            <input id="pluginName" title="Plugin display name" placeholder="Connector name" />
+          </div>
+          <div>
+            <label for="pluginType">Plugin Type</label>
+            <select id="pluginType" title="Plugin address type">
+              <option value="auto" selected>Auto</option>
+              <option value="banking">Banking</option>
+              <option value="email">Email</option>
+              <option value="website">Website</option>
+              <option value="app-endpoint">App Endpoint</option>
+              <option value="internal-api">Internal API</option>
+              <option value="local-service">Local Service</option>
+              <option value="generic-endpoint">Generic Endpoint</option>
+            </select>
+          </div>
+          <div>
+            <label for="connectorScope">Connector Scope</label>
+            <select id="connectorScope" title="Plugin connector scope">
+              <option value="general" selected>General</option>
+              <option value="banking">Banking</option>
+              <option value="finance">Finance</option>
+              <option value="iot">IoT</option>
+              <option value="mesh">Mesh</option>
+              <option value="kloud">Kloud Signal</option>
+            </select>
+          </div>
+          <div>
+            <label for="pluginMeta">Metadata (JSON)</label>
+            <textarea id="pluginMeta" title="Plugin metadata JSON" placeholder="{}">{}</textarea>
+          </div>
+        </div>
+        <div class="row-ack">
+          <input id="liabilityAck" type="checkbox" class="checkbox-auto" />
+          <label for="liabilityAck" class="label-inline">I confirm third-party billing/contracts are my responsibility.</label>
+        </div>
+        <div class="row-ack">
+          <input id="sensitiveDataAck" type="checkbox" class="checkbox-auto" />
+          <label for="sensitiveDataAck" class="label-inline">I confirm I authorize sensitive/financial data processing on my
+            personal node.</label>
+        </div>
+        <div class="row-actions">
+          <button class="secondary" onclick="attachPlugin()">Attach Plugin</button>
+          <button class="secondary" onclick="listPlugins()">List Plugins</button>
+        </div>
+        <div id="pluginsResult" class="result top-gap-sm">No plugins attached yet.</div>
+      </div>
+
+      <div class="card">
+        <h3>Save to Your Git Repository</h3>
+        <p class="muted">Export your profile JSON to your own repo path. Neurosonic is API-support-only and not responsible
+          for repository access, subscriptions, or provider billing.</p>
+        <div class="grid">
+          <div>
+            <label for="gitRepoPath">Local Git Repository Path</label>
+            <input id="gitRepoPath" title="Absolute path to your local git repository"
+              placeholder="C:\Users\you\my-ui-repo" />
+          </div>
+          <div>
+            <label for="gitOutputPath">Relative Export Path</label>
+            <input id="gitOutputPath" title="Relative path inside repository"
+              placeholder="personal_node/profiles/default.json" />
+          </div>
+          <div>
+            <label for="gitCommitMessage">Commit Message</label>
+            <input id="gitCommitMessage" title="Git commit message" placeholder="Save Neurosonic profile" />
+          </div>
+          <div class="row-ack">
+            <input id="gitCommit" type="checkbox" class="checkbox-auto" />
+            <label for="gitCommit" class="label-inline">Create commit after staging file</label>
+          </div>
+        </div>
+        <div class="row-ack">
+          <input id="gitLiabilityAck" type="checkbox" class="checkbox-auto" />
+          <label for="gitLiabilityAck" class="label-inline">I confirm third-party subscriptions, billing, contracts, and
+            repo permissions are my responsibility.</label>
+        </div>
+        <div class="row-actions">
+          <button class="secondary" onclick="saveProfileToGit()">Save Profile To Git</button>
+        </div>
+        <div id="gitSaveResult" class="result top-gap-sm">No git export yet.</div>
+      </div>
+    </details>
+  </div>
+
+  <script>
+    let API_BASE = "";
+    if (window.location.port === "5500" || window.location.port === "5501") {
+      API_BASE = "http://127.0.0.1:8000";
+    }
+
+    const chatHistory = [];
+
+    function requiredValue(id, label) {
+      const value = document.getElementById(id).value.trim();
+      if (!value) throw new Error(`${label} is required`);
+      return value;
+    }
+
+    async function postJson(endpoint, body) {
+      const resp = await fetch(API_BASE + endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body)
+      });
+      if (!resp.ok) throw new Error("HTTP " + resp.status);
+      return await resp.json();
+    }
+
+    async function getJson(endpoint) {
+      const resp = await fetch(API_BASE + endpoint);
+      if (!resp.ok) throw new Error("HTTP " + resp.status);
+      return await resp.json();
+    }
+
+    function appendMessage(role, text) {
+      const log = document.getElementById("chatLog");
+      const el = document.createElement("div");
+      el.className = "msg " + role;
+      el.textContent = text;
+      log.appendChild(el);
+      log.scrollTop = log.scrollHeight;
+      return el;
+    }
+
+    function appendTypingIndicator() {
+      const log = document.getElementById("chatLog");
+      const el = document.createElement("div");
+      el.className = "msg assistant";
+      el.innerHTML = '<span class="typing"><span></span><span></span><span></span></span>';
+      log.appendChild(el);
+      log.scrollTop = log.scrollHeight;
+      return el;
+    }
+
+    function renderWidgets(schema) {
+      if (isRealSchema(schema)) currentSchema = schema;
+      const container = document.getElementById("widgets");
+      container.innerHTML = "";
+      container.classList.toggle("board-mode", boardMode);
+
+      const widgets = schema && schema.widgets && schema.widgets.length
+        ? schema.widgets
+        : [];
+
+      if (!widgets || widgets.length === 0) {
+        const empty = document.createElement("div");
+        empty.className = "empty-hint";
+        empty.textContent = "The panel service returned no widgets for this profile.";
+        container.appendChild(empty);
+        return;
+      }
+
+      if (isRealSchema(schema)) {
+        ensureLayouts(widgets);
+      }
+
+      widgets.forEach((widget, index) => {
+        const el = document.createElement("div");
+        el.className = "widget";
+        el.dataset.index = String(index);
+
+        if (boardMode && widget.layout) {
+          applyLayoutStyle(el, widget.layout);
+        }
+
+        const dragHandle = document.createElement("div");
+        dragHandle.className = "widget-drag-handle";
+        const titleEl = document.createElement("strong");
+        titleEl.textContent = String(widget.title || widget.type || "Unnamed widget");
+        const typeEl = document.createElement("div");
+        typeEl.className = "muted";
+        typeEl.textContent = String(widget.type || "unknown");
+        dragHandle.appendChild(titleEl);
+        dragHandle.appendChild(typeEl);
+        el.appendChild(dragHandle);
+
+        if (widget.content) {
+          const bodyEl = document.createElement("div");
+          bodyEl.className = "muted top-gap-sm widget-body";
+          bodyEl.textContent = String(widget.content).slice(0, 400);
+          el.appendChild(bodyEl);
+        }
+
+        if (isRealSchema(schema)) {
+          const deleteBtn = document.createElement("button");
+          deleteBtn.className = "widget-delete-btn board-only";
+          deleteBtn.type = "button";
+          deleteBtn.title = "Remove from Your Space";
+          deleteBtn.textContent = "\u2715";
+          deleteBtn.addEventListener("click", (event) => {
+            event.stopPropagation();
+            deleteWidgetAt(index);
+          });
+          el.appendChild(deleteBtn);
+
+          const resizeHandle = document.createElement("div");
+          resizeHandle.className = "widget-resize-handle board-only";
+          el.appendChild(resizeHandle);
+
+          if (boardMode) {
+            attachDragHandlers(dragHandle, el, index);
+            attachResizeHandlers(resizeHandle, el, index);
+          }
+        }
+
+        container.appendChild(el);
+      });
+    }
+
+    // --- Board layout: real drag & resize, persisted via the existing
+    // /api/ui/panels/{profile_id} endpoint. No fake verification, no
+    // external network calls (keeps the deployed Content-Security-Policy's
+    // connect-src 'self' intact), no eval(). ---
+
+    let currentSchema = null;
+    let boardMode = false;
+    const BOARD_COLUMNS = 12;
+    const BOARD_ROW_PX = 88;
+    const BOARD_GAP_PX = 12;
+    const BOARD_ROW_UNIT = BOARD_ROW_PX + BOARD_GAP_PX;
+
+    function isRealSchema(schema) {
+      return !!(schema && typeof schema === "object" && schema.schema_version);
+    }
+
+    function ensureLayouts(widgets) {
+      widgets.forEach((widget, index) => {
+        if (widget.layout && Number.isFinite(widget.layout.x) && Number.isFinite(widget.layout.y)) {
+          return;
+        }
+        widget.layout = {
+          x: (index % 3) * 4,
+          y: Math.floor(index / 3) * 3,
+          w: 4,
+          h: 3
+        };
+      });
+    }
+
+    function applyLayoutStyle(el, layout) {
+      const x = Math.max(0, Math.min(BOARD_COLUMNS - 1, layout.x || 0));
+      const w = Math.max(2, Math.min(BOARD_COLUMNS - x, layout.w || 4));
+      const y = Math.max(0, layout.y || 0);
+      const h = Math.max(2, layout.h || 3);
+      el.style.gridColumn = (x + 1) + " / span " + w;
+      el.style.gridRow = (y + 1) + " / span " + h;
+    }
+
+    function getProfileId() {
+      return requiredValue("profile", "Profile ID");
+    }
+
+    function updateBoardStatus(text) {
+      const el = document.getElementById("boardStatus");
+      if (el) el.textContent = text;
+    }
+
+    function toggleBoardMode() {
+      boardMode = !boardMode;
+      const btn = document.getElementById("boardToggleBtn");
+      if (btn) btn.classList.toggle("active", boardMode);
+      updateBoardStatus(
+        boardMode
+          ? (isRealSchema(currentSchema) ? "Drag widgets by their title, resize from the bottom-right corner." : "Send a message first so I can build your panel.")
+          : ""
+      );
+      renderWidgets(currentSchema, "");
+    }
+
+    let persistTimer = null;
+    function schedulePersist() {
+      updateBoardStatus("Saving\u2026");
+      if (persistTimer) clearTimeout(persistTimer);
+      persistTimer = setTimeout(persistCurrentSchema, 400);
+    }
+
+    async function persistCurrentSchema() {
+      if (!isRealSchema(currentSchema)) return;
+      try {
+        await postJson(`/api/ui/panels/${encodeURIComponent(getProfileId())}`, { panel: currentSchema });
+        updateBoardStatus("Saved");
+      } catch (err) {
+        updateBoardStatus("Save failed: " + err.message);
+      }
+    }
+
+    function deleteWidgetAt(index) {
+      if (!isRealSchema(currentSchema)) return;
+      currentSchema.widgets.splice(index, 1);
+      renderWidgets(currentSchema, "");
+      schedulePersist();
+    }
+
+    let activePointerAction = null;
+
+    function attachDragHandlers(handleEl, cardEl, index) {
+      handleEl.addEventListener("pointerdown", (event) => {
+        if (event.button !== undefined && event.button !== 0) return;
+        const board = document.getElementById("widgets");
+        const rect = board.getBoundingClientRect();
+        const colWidth = rect.width / BOARD_COLUMNS;
+        const layout = currentSchema.widgets[index].layout;
+        activePointerAction = {
+          type: "drag",
+          index,
+          startX: event.clientX,
+          startY: event.clientY,
+          origX: layout.x,
+          origY: layout.y,
+          colWidth
+        };
+        cardEl.classList.add("is-dragging");
+        handleEl.setPointerCapture(event.pointerId);
+        event.preventDefault();
+      });
+    }
+
+    function attachResizeHandlers(handleEl, cardEl, index) {
+      handleEl.addEventListener("pointerdown", (event) => {
+        if (event.button !== undefined && event.button !== 0) return;
+        const board = document.getElementById("widgets");
+        const rect = board.getBoundingClientRect();
+        const colWidth = rect.width / BOARD_COLUMNS;
+        const layout = currentSchema.widgets[index].layout;
+        activePointerAction = {
+          type: "resize",
+          index,
+          startX: event.clientX,
+          startY: event.clientY,
+          origW: layout.w,
+          origH: layout.h,
+          colWidth
+        };
+        cardEl.classList.add("is-resizing");
+        handleEl.setPointerCapture(event.pointerId);
+        event.preventDefault();
+      });
+    }
+
+    document.addEventListener("pointermove", (event) => {
+      if (!activePointerAction || !isRealSchema(currentSchema)) return;
+      const action = activePointerAction;
+      const widget = currentSchema.widgets[action.index];
+      if (!widget) return;
+      const dx = event.clientX - action.startX;
+      const dy = event.clientY - action.startY;
+      const dCol = Math.round(dx / action.colWidth);
+      const dRow = Math.round(dy / BOARD_ROW_UNIT);
+      const cardEl = document.querySelector('.widget[data-index="' + action.index + '"]');
+
+      if (action.type === "drag") {
+        const newX = Math.max(0, Math.min(BOARD_COLUMNS - widget.layout.w, action.origX + dCol));
+        const newY = Math.max(0, action.origY + dRow);
+        if (cardEl) applyLayoutStyle(cardEl, { x: newX, y: newY, w: widget.layout.w, h: widget.layout.h });
+        action.pendingX = newX;
+        action.pendingY = newY;
+      } else if (action.type === "resize") {
+        const newW = Math.max(2, Math.min(BOARD_COLUMNS - widget.layout.x, action.origW + dCol));
+        const newH = Math.max(2, action.origH + dRow);
+        if (cardEl) applyLayoutStyle(cardEl, { x: widget.layout.x, y: widget.layout.y, w: newW, h: newH });
+        action.pendingW = newW;
+        action.pendingH = newH;
+      }
+    });
+
+    document.addEventListener("pointerup", () => {
+      if (!activePointerAction) return;
+      const action = activePointerAction;
+      const widget = currentSchema && currentSchema.widgets && currentSchema.widgets[action.index];
+      if (widget) {
+        if (action.type === "drag" && action.pendingX !== undefined) {
+          widget.layout.x = action.pendingX;
+          widget.layout.y = action.pendingY;
+        } else if (action.type === "resize" && action.pendingW !== undefined) {
+          widget.layout.w = action.pendingW;
+          widget.layout.h = action.pendingH;
+        }
+        schedulePersist();
+      }
+      document.querySelectorAll(".widget.is-dragging, .widget.is-resizing").forEach((el) => {
+        el.classList.remove("is-dragging", "is-resizing");
+      });
+      activePointerAction = null;
+    });
+
+    async function loadSavedPanel() {
+      try {
+        const data = await getJson(`/api/ui/panels/${encodeURIComponent(getProfileId())}`);
+        if (data.success && data.panel && isRealSchema(data.panel.schema)) {
+          currentSchema = data.panel.schema;
+          renderWidgets(currentSchema, "");
+        }
+      } catch {
+        // No saved panel yet - keep the friendly empty-state hint.
+      }
+    }
+
+    function toggleAdvancedPanel() {
+      const panel = document.getElementById("advancedPanel");
+      const toggle = document.getElementById("toggleAdvanced");
+      const visible = panel.classList.toggle("visible");
+      toggle.setAttribute("aria-expanded", String(visible));
+      toggle.textContent = visible ? "Hide details" : "Details";
+    }
+
+    async function refreshComposerRuntime() {
+      const greeting = document.getElementById("composerGreeting");
+      const status = document.getElementById("status");
+      try {
+        const runtime = await getJson("/api/ui/runtime");
+        const health = runtime.health || {};
+        greeting.textContent = `Panel service: ${health.status || "unavailable"} · ${health.api_version || "version unavailable"}`;
+        status.textContent = health.lightning_service ? "Runtime online" : "Runtime degraded";
+      } catch (err) {
+        greeting.textContent = `Panel service unavailable: ${err.message}`;
+        status.textContent = "Runtime unavailable";
+      }
+    }
+
+    async function loadProfileWorkspace() {
+      const profileId = document.getElementById("profile").value.trim();
+      if (!profileId) return;
+      try {
+        const data = await getJson(`/api/ui/panels/${encodeURIComponent(profileId)}`);
+        if (data.success && data.panel && data.panel.schema) renderWidgets(data.panel.schema);
+      } catch (err) {
+        document.getElementById("status").textContent = `Profile unavailable: ${err.message}`;
+      }
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      const toggle = document.getElementById("toggleAdvanced");
+      if (toggle) {
+        toggle.addEventListener("click", toggleAdvancedPanel);
+      }
+
+      document.querySelectorAll(".chip").forEach((chip) => {
+        chip.addEventListener("click", () => {
+          const input = document.getElementById("chatInput");
+          input.value = chip.textContent.trim();
+          input.focus();
+        });
+      });
+      document.getElementById("profile").addEventListener("change", loadProfileWorkspace);
+      refreshComposerRuntime();
+    });
+
+    async function sendChatMessage() {
+      const input = document.getElementById("chatInput");
+      const sendBtn = document.getElementById("sendBtn");
+      const message = input.value.trim();
+      if (!message) return;
+
+      appendMessage("user", message);
+      chatHistory.push({ role: "user", content: message });
+      input.value = "";
+      input.disabled = true;
+      sendBtn.disabled = true;
+      const typingEl = appendTypingIndicator();
+
+      try {
+        const profileId = requiredValue("profile", "Profile ID");
+        const ownerId = requiredValue("owner", "Owner ID");
+        const data = await postJson("/api/ui/chat", {
+          message,
+          profile_id: profileId,
+          owner_id: ownerId,
+          history: chatHistory.slice(-8),
+          save: true
+        });
+
+        typingEl.remove();
+        const reply = typeof data.reply === "string" && data.reply.trim()
+          ? data.reply
+          : "The panel service returned no reply.";
+        appendMessage("assistant", reply);
+        chatHistory.push({ role: "assistant", content: reply });
+
+        renderWidgets(data.schema || null);
+      } catch (err) {
+        typingEl.remove();
+        appendMessage("system", "Connection error: " + err.message + ". Please try again.");
+      } finally {
+        input.disabled = false;
+        sendBtn.disabled = false;
+        input.focus();
+      }
+    }
+
+    document.getElementById("chatInput").addEventListener("keydown", (event) => {
+      if (event.key === "Enter" && !event.shiftKey) {
+        event.preventDefault();
+        sendChatMessage();
+      }
+    });
+
+    async function buildPanel(save) {
+      const result = document.getElementById("panelBuildResult");
+      try {
+        const prompt = requiredValue("designPrompt", "Panel request");
+        const data = await postJson("/api/ui/design", {
+          prompt,
+          profile_id: requiredValue("profile", "Profile ID"),
+          owner_id: requiredValue("owner", "Owner ID"),
+          preferences: {},
+          save
+        });
+        renderWidgets(data.schema || null);
+        result.textContent = JSON.stringify(data, null, 2);
+      } catch (err) {
+        result.textContent = `Error: ${err.message}`;
+      }
+    }
+
+    // --- Advanced panel (unchanged technical controls) ---
+    async function listProfiles() {
+      try {
+        const data = await getJson("/api/ui/panels");
+        document.getElementById("profiles").textContent = JSON.stringify(data, null, 2);
+      } catch (err) {
+        document.getElementById("profiles").textContent = "Error: " + err.message;
+      }
+    }
+
+    async function attachPlugin() {
+      const profileId = document.getElementById("profile").value || "default";
+      let metadata = {};
+      try {
+        metadata = JSON.parse(document.getElementById("pluginMeta").value || "{}");
+      } catch {
+        metadata = { raw_metadata: document.getElementById("pluginMeta").value };
+      }
+
+      const payload = {
+        address: document.getElementById("pluginAddress").value,
+        name: document.getElementById("pluginName").value,
+        plugin_type: document.getElementById("pluginType").value,
+        connector_scope: document.getElementById("connectorScope").value,
+        metadata,
+        liability_ack: !!document.getElementById("liabilityAck").checked,
+        sensitive_data_ack: !!document.getElementById("sensitiveDataAck").checked
+      };
+
+      try {
+        const data = await postJson(`/api/ui/plugins/${encodeURIComponent(profileId)}`, payload);
+        document.getElementById("pluginsResult").textContent = JSON.stringify(data, null, 2);
+      } catch (err) {
+        document.getElementById("pluginsResult").textContent = "Error: " + err.message;
+      }
+    }
+
+    async function listPlugins() {
+      const profileId = document.getElementById("profile").value || "default";
+      try {
+        const data = await getJson(`/api/ui/plugins/${encodeURIComponent(profileId)}`);
+        document.getElementById("pluginsResult").textContent = JSON.stringify(data, null, 2);
+      } catch (err) {
+        document.getElementById("pluginsResult").textContent = "Error: " + err.message;
+      }
+    }
+
+    async function saveProfileToGit() {
+      const profileId = document.getElementById("profile").value || "default";
+      const payload = {
+        repository_path: document.getElementById("gitRepoPath").value,
+        relative_output_path: document.getElementById("gitOutputPath").value || null,
+        commit: !!document.getElementById("gitCommit").checked,
+        commit_message: document.getElementById("gitCommitMessage").value || null,
+        liability_ack: !!document.getElementById("gitLiabilityAck").checked
+      };
+
+      try {
+        const data = await postJson(`/api/ui/panels/${encodeURIComponent(profileId)}/git-save`, payload);
+        document.getElementById("gitSaveResult").textContent = JSON.stringify(data, null, 2);
+      } catch (err) {
+        document.getElementById("gitSaveResult").textContent = "Error: " + err.message;
+      }
+    }
+  </script>
+</body>
+</html>
